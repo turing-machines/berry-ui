@@ -1,0 +1,75 @@
+@import "tailwindcss" source(none);
+@source "./client.jsx";
+@source "./node_modules/@json-render/shadcn/dist/index.mjs";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --color-background: var(--berry-background); --color-foreground: var(--berry-foreground);
+  --color-card: var(--berry-card); --color-card-foreground: var(--berry-foreground);
+  --color-popover: var(--berry-card); --color-popover-foreground: var(--berry-foreground);
+  --color-primary: var(--berry-primary); --color-primary-foreground: var(--berry-primary-foreground);
+  --color-secondary: var(--berry-muted); --color-secondary-foreground: var(--berry-foreground);
+  --color-muted: var(--berry-muted); --color-muted-foreground: var(--berry-muted-foreground);
+  --color-accent: var(--berry-muted); --color-accent-foreground: var(--berry-foreground);
+  --color-destructive: var(--berry-destructive); --color-border: var(--berry-border); --color-input: var(--berry-border); --color-ring: var(--berry-primary);
+  --radius-xs: var(--berry-radius-xs); --radius-sm: var(--berry-radius-sm); --radius-md: var(--berry-radius-md); --radius-lg: var(--berry-radius-lg); --radius-xl: var(--berry-radius-xl);
+  --font-sans: var(--berry-font-sans); --font-mono: var(--berry-font-mono);
+  --font-weight-normal: var(--berry-font-weight-normal); --font-weight-medium: var(--berry-font-weight-medium);
+  --font-weight-semibold: var(--berry-font-weight-semibold); --font-weight-bold: var(--berry-font-weight-bold);
+  --spacing: var(--berry-spacing);
+  --shadow-xs: var(--berry-shadow-sm); --shadow-sm: var(--berry-shadow-sm); --shadow-md: var(--berry-shadow-md); --shadow-lg: var(--berry-shadow-lg);
+  --color-green-50: var(--berry-added-soft); --color-green-950: var(--berry-added-soft);
+  --color-green-100: var(--berry-added); --color-green-200: var(--berry-added); --color-green-800: var(--berry-added); --color-green-900: var(--berry-added);
+  --color-yellow-50: var(--berry-notice); --color-yellow-950: var(--berry-notice);
+  --color-yellow-100: var(--berry-notice-ink); --color-yellow-200: var(--berry-notice-ink); --color-yellow-800: var(--berry-notice-ink); --color-yellow-900: var(--berry-notice-ink);
+  --color-blue-50: var(--berry-primary-container); --color-blue-950: var(--berry-primary-container);
+  --color-blue-100: var(--berry-foreground); --color-blue-200: var(--berry-primary); --color-blue-800: var(--berry-primary); --color-blue-900: var(--berry-foreground);
+  --text-xs: var(--berry-type-labelSmall-size); --text-xs--line-height: var(--berry-type-labelSmall-line);
+  --text-sm: var(--berry-type-bodySmall-size); --text-sm--line-height: var(--berry-type-bodySmall-line);
+  --text-base: var(--berry-type-bodyMedium-size); --text-base--line-height: var(--berry-type-bodyMedium-line);
+  --text-lg: var(--berry-type-titleMedium-size); --text-lg--line-height: var(--berry-type-titleMedium-line);
+  --text-xl: var(--berry-type-titleLarge-size); --text-xl--line-height: var(--berry-type-titleLarge-line);
+  --text-2xl: var(--berry-type-headlineMedium-size); --text-2xl--line-height: var(--berry-type-headlineMedium-line);
+  --text-3xl: var(--berry-type-headlineLarge-size); --text-3xl--line-height: var(--berry-type-headlineLarge-line);
+  --text-4xl: var(--berry-type-displaySmall-size); --text-4xl--line-height: var(--berry-type-displaySmall-line);
+  --text-5xl: var(--berry-type-displayMedium-size); --text-5xl--line-height: var(--berry-type-displayMedium-line);
+  --text-6xl: var(--berry-type-displayLarge-size); --text-6xl--line-height: var(--berry-type-displayLarge-line);
+  --animate-pulse: pulse var(--berry-progress-duration) ease-in-out infinite;
+  --default-transition-duration: var(--berry-transition-duration);
+}
+@utility border {border-width:var(--berry-border-width)}
+@utility border-t {border-top-width:var(--berry-border-width)}
+@utility border-r {border-right-width:var(--berry-border-width)}
+@utility border-b {border-bottom-width:var(--berry-border-width)}
+@utility border-l {border-left-width:var(--berry-border-width)}
+:root{font-family:var(--berry-font-sans);font-size:var(--berry-type-bodyMedium-size);line-height:var(--berry-type-bodyMedium-line);font-weight:var(--berry-font-weight-normal);color:var(--berry-foreground);background:transparent}
+*{border-color:var(--berry-border)}
+body{display:flow-root;margin:0;padding:calc(5 * var(--berry-spacing));overflow-wrap:anywhere}
+main,footer{max-width:960px;margin:auto;min-width:0}main :where(.flex,.grid){min-width:0}
+footer{margin-top:calc(5 * var(--berry-spacing));padding-top:calc(3.5 * var(--berry-spacing));border-top:var(--berry-border-width) solid var(--berry-border);font-size:var(--berry-type-bodyMedium-size)}
+footer button{padding:calc(2 * var(--berry-spacing)) calc(3 * var(--berry-spacing));border:var(--berry-border-width) solid var(--berry-border);border-radius:var(--berry-radius-md);margin-right:calc(2 * var(--berry-spacing));background:var(--berry-card);cursor:pointer;font:inherit}
+:is(button,input,textarea,select):disabled,[data-disabled]{opacity:var(--berry-opacity-disabled);cursor:default}
+#ui-status{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:calc(2 * var(--berry-spacing))}#ui-status:empty{display:none}
+/* Placement owns outer spacing; components keep their own internal overflow. */
+:root[data-inline=true]{overflow:hidden}
+:root[data-inline=true] body{padding:0}
+:root[data-inline=true] main,:root[data-inline=true] footer{margin-inline:0;max-width:none}
+:root[data-inline=true] :is(#ui-save-draft,#ui-load-draft){display:none}
+:root[data-inline=true] footer{border:0;margin:0;padding:0 var(--berry-spacing)}
+:root[data-inline=true] footer:has(#ui-status:empty):has(#ui-recover[hidden]){display:none}
+/* Upstream carousel arrows need space outside their content box. */
+[data-slot=carousel]{margin-inline:3rem;width:calc(100% - 6rem);min-width:0}
+[data-slot=tabs-list]{max-width:100%;height:auto;flex-wrap:wrap}
+:is(input,textarea,select){color:var(--berry-foreground);accent-color:var(--berry-primary)}
+:where(button,summary,input,textarea,select,a):focus-visible{outline:var(--berry-focus-width) solid var(--berry-primary);outline-offset:var(--berry-focus-offset)}
+:focus-visible{--tw-ring-shadow:0 0 transparent;--tw-ring-offset-shadow:0 0 transparent}
+[data-slot=checkbox]{border-radius:var(--berry-radius-xs)}
+/* Choice marks retain their shape; the associated label supplies touch room. */
+@media(any-pointer:coarse){
+  [data-slot=label][for]{min-height:var(--berry-control-touch);min-width:var(--berry-control-touch)}
+}
+:is([data-slot=dialog-overlay],[data-slot=drawer-overlay]){background:var(--berry-scrim)}
+.bg-destructive{background:var(--berry-destructive);color:var(--berry-destructive-foreground)}
+svg.lucide{width:var(--berry-icon-size);height:var(--berry-icon-size)}
+[data-slot]{transition-duration:var(--berry-transition-duration)}
+:root[data-reduced-motion=true] *, :root[data-reduced-motion=true] *::before, :root[data-reduced-motion=true] *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

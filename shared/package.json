@@ -1,0 +1,24 @@
+{
+  "name": "berry-client-shared",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@types/markdown-it": "14.2.0",
+    "@types/markdown-it-footnote": "3.0.4",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7"
+  },
+  "dependencies": {
+    "@citation-js/core": "0.9.0",
+    "@citation-js/plugin-bibtex": "0.9.0",
+    "@citation-js/plugin-csl": "0.9.0",
+    "@modelcontextprotocol/ext-apps": "2.0.3",
+    "brotli": "1.3.3",
+    "github-slugger": "2.0.0",
+    "highlight.js": "11.12.0",
+    "katex": "0.19.1",
+    "markdown-it": "15.0.2",
+    "markdown-it-footnote": "4.0.0",
+    "markdown-it-texmath": "1.0.0"
+  }
+}

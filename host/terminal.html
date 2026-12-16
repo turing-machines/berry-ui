@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared terminal</title><link rel="stylesheet" href="xterm.css">
+<style>
+:root{color-scheme:light dark;--vscode-scrollbar-shadow:var(--berry-border,GrayText)}
+html,body{margin:0;height:100%;background:var(--berry-background,Canvas);color:var(--berry-foreground,CanvasText);font:var(--berry-font-weight-normal) var(--berry-type-bodyMedium-size)/var(--berry-type-bodyMedium-line) var(--berry-font-sans)}
+body{display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:calc(2 * var(--berry-spacing));min-height:calc(9 * var(--berry-spacing));padding:0 calc(1.5 * var(--berry-spacing)) 0 calc(3 * var(--berry-spacing));border-bottom:var(--berry-border-width) solid var(--berry-border,GrayText)}
+#status{flex:1;min-width:0;color:var(--berry-muted-foreground,GrayText);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#error{color:var(--berry-destructive,CanvasText);padding:calc(1.5 * var(--berry-spacing)) calc(3 * var(--berry-spacing))}#error:empty{display:none}
+#terminal{flex:1;min-height:0;overflow:auto;padding:calc(2 * var(--berry-spacing)) 0 0 calc(2 * var(--berry-spacing))}
+</style>
+<header><span id="status" role="status">Connecting…</span></header>
+<div id="error" role="alert"></div><div id="terminal" aria-label="Shared terminal screen"></div>
+<script src="api/client.js"></script><script src="addon-fit.js"></script>
+<script src="xterm.js"></script><script>
+// Minimum contrast keeps a program's ANSI colors readable on every style's
+// background, as VS Code's terminal does by default.
+const terminal = new Terminal({allowProposedApi:true,cols:100,rows:30,scrollback:256,minimumContrastRatio:4.5})
+const fit = new FitAddon.FitAddon()
+terminal.loadAddon(fit)
+terminal.open(document.getElementById('terminal'))
+// The host's theme arrives as berry.ui.context/1 (api/client.js sets its
+// properties first); the terminal draws in the same palette, face and bars.
+const ansi = ['black','red','green','yellow','blue','magenta','cyan','white','brightBlack','brightRed','brightGreen','brightYellow','brightBlue','brightMagenta','brightCyan','brightWhite']
+// Until the host's appearance arrives, xterm.js draws in its own defaults.
+function applyTheme() {
+  const style = getComputedStyle(document.documentElement), read = name => style.getPropertyValue(name).trim()
+  const background = read('--berry-background'), foreground = read('--berry-foreground'), selection = read('--berry-primary-container')
+  // Its bars are the host's, drawn by the shared scrollbar styles api/client.js adds.
+  terminal.options.theme = {...background ? {background, cursorAccent: background} : {}, ...foreground ? {foreground, cursor: foreground} : {},
+    ...selection ? {selectionBackground: selection} : {},
+    ...Object.fromEntries(ansi.flatMap(name => {const value = read('--berry-terminal-' + name); return value ? [[name, value]] : []}))}
+  const mono = read('--berry-font-mono')
+  if (mono) terminal.options.fontFamily = mono
+  const size = Number.parseFloat(read('--berry-type-bodyMedium-size')), line = Number.parseFloat(read('--berry-type-bodyMedium-line'))
+  if (size > 0 && line >= size) {terminal.options.fontSize = size; terminal.options.lineHeight = line / size}
+  const normal = read('--berry-font-weight-normal'), bold = read('--berry-font-weight-bold')
+  if (normal) terminal.options.fontWeight = normal
+  if (bold) terminal.options.fontWeightBold = bold
+  fitScreen()
+}
+const error = document.getElementById('error'), status = document.getElementById('status')
+// The person takes the terminal over by typing in it, as in any terminal: no
+// control to press first. Their input holds the owner's one input lease, so the
+// agent's keys wait; five quiet seconds, or the view going out of sight, hand
+// it back.
+const client = crypto.randomUUID()
+let revision = -1, writes = Promise.resolve(), token, claiming, sequence = 0, epoch = 0, renew, idle, stopped = false, typing = '', taking = false
+async function command(input, keepalive = false) {
+  const response = await fetch('api/resource',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),signal:AbortSignal.timeout(5000),keepalive})
+  const value = await response.json()
+  if (!response.ok) throw new Error(value.error || 'Terminal command was not confirmed')
+  return value
+}
+function release() {
+  const held = token
+  token = undefined; claiming = undefined; epoch++; clearInterval(renew); clearTimeout(idle)
+  if (held) void command({operation:'release',token:held},true).catch(()=>{})
+}
+// The first key claims the lease; keys typed meanwhile follow it in order.
+function hold() {
+  if (token) return Promise.resolve(true)
+  const opening = epoch
+  return claiming ??= command({operation:'claim',client}).then(value => {
+    if (stopped || opening !== epoch || document.visibilityState !== 'visible') {
+      void command({operation:'release',token:value.token},true).catch(()=>{}); return false
+    }
+    token = value.token; sequence = value.sequence; error.textContent = ''
+    fitScreen()
+    renew = setInterval(() => {
+      const held = token
+      if (held) void command({operation:'renew',token:held}).catch(cause => {
+        if (token === held) {release(); error.textContent = cause.message + '. Inspect the screen before typing again.'}
+      })
+    },3000)
+    return true
+  }, cause => {claiming = undefined; error.textContent = cause.message; return false})
+}
+document.addEventListener('visibilitychange', () => {if (document.visibilityState !== 'visible') release()})
+window.addEventListener('pagehide', () => {stopped = true; release()})
+// Commands go one at a time, in order. A command is taken when its turn
+// comes, so keys typed while one is on its way go together in the next: a
+// round trip per burst of typing, never per key.
+function send(next) {
+  if (stopped) return
+  const admitted = epoch
+  clearTimeout(idle); idle = setTimeout(release, 5000)
+  writes = writes.then(async () => {
+    // Keys a released lease never took are not sent later under another one.
+    if (admitted !== epoch || !await hold() || admitted !== epoch) {if (next === take) {typing = ''; taking = false}; return}
+    const input = next()
+    if (input) {await command({...input,token,sequence:++sequence}); error.textContent = ''}
+  }).catch(cause => {if (admitted === epoch) {typing = ''; taking = false; release(); error.textContent=cause.message+'. Input may be partial; it was not replayed. Inspect the screen before typing again.'}})
+}
+function type(chars) {
+  typing += chars
+  if (!taking) {taking = true; send(take)}
+}
+function take() {
+  // The owner takes at most 16384 characters a write; the rest follows in order.
+  let end = Math.min(typing.length, 16000)
+  if (end < typing.length && /[\ud800-\udbff]/.test(typing[end - 1])) end--
+  const chars = typing.slice(0, end)
+  typing = typing.slice(end)
+  taking = !!typing
+  if (taking) send(take)
+  return chars ? {operation:'write',chars} : undefined
+}
+// Only what the person does in this view is theirs to send. This view's
+// screen also answers a program's queries (cursor position, device
+// attributes), but the owner's screen answers them already; sent from here
+// they would arrive twice and claim the terminal while nobody types.
+// Incident 2026-10-18: a person's terminal refused the agent's keys while
+// they only watched. The person's own input, as the client counts it in any
+// view: a press, a key or text (a paste, a drop, an IME's deferred commit), or
+// a scroll, which a program reading the mouse receives; each makes input for
+// the short moment its handling takes.
+let gesture = -Infinity
+for (const name of ['keydown','paste','compositionend','drop','pointerdown','pointerup','wheel'])
+  document.getElementById('terminal').addEventListener(name, () => {gesture = performance.now()}, {capture:true, passive:true})
+document.getElementById('terminal').addEventListener('pointermove', event => {if (event.buttons) gesture = performance.now()}, {capture:true, passive:true})
+terminal.onData(chars => {if (performance.now() - gesture < 50) type(chars)})
+// While the person holds input, the shared screen takes the size of this view,
+// within the bounds the terminal accepts.
+let fitting
+function fitScreen() {
+  clearTimeout(fitting)
+  fitting = setTimeout(() => {
+    // A hidden view has no size to give: it neither shrinks the shared screen
+    // nor sends a size it cannot measure. Incident 2026-10-18: a view hidden by
+    // switching screens measured NaN rows, and its resize was refused as an
+    // invalid command each time the person came back.
+    const box = document.getElementById('terminal').getBoundingClientRect()
+    const size = token && box.width > 0 && box.height > 0 && fit.proposeDimensions()
+    if (!size || !Number.isInteger(size.cols) || !Number.isInteger(size.rows) || size.cols < 1 || size.rows < 1) return
+    const {cols, rows} = size
+    if (cols !== terminal.cols || rows !== terminal.rows) send(() => ({operation:'resize',cols,rows}))
+  }, 150)
+}
+new ResizeObserver(fitScreen).observe(document.getElementById('terminal'))
+applyTheme()
+addEventListener('message', event => {if (event.source === parent && event.data?.protocol === 'berry.ui.context/1') applyTheme()})
+// The screen as soon as it changes: each answer asks for the next one after
+// it, and the owner answers when the screen moves or a quiet second passes.
+// Incident 2026-10-18: a screen read every quarter second made typing lag.
+async function observe() {
+  for (let wait = 0; !stopped;) {
+    try {
+      const response=await fetch(revision<0 ? 'api/resource' : 'api/resource?after='+revision,{signal:AbortSignal.timeout(10000)})
+      const value=await response.json()
+      if(!response.ok || value.presentation!=='terminal/1' || !value.screen) throw new Error(value.error || 'Terminal screen is unavailable')
+      status.textContent=value.state==='running' ? token ? 'You are typing · the agent waits until you stop' : value.control.held ? 'The person is typing in another view'
+        : value.input?.by==='agent' && Date.now()-value.input.at<5000 ? 'The agent is typing' : 'Shared with the agent · type to take over' : `Process ${value.state} · exit ${value.exitCode ?? 'unconfirmed'}`
+      terminal.options.disableStdin=value.state!=='running'
+      if(revision!==value.cursor) {
+        revision=value.cursor
+        terminal.resize(value.screen.cols,value.screen.rows)
+        terminal.reset()
+        await new Promise(resolve=>terminal.write(value.screen.ansi,resolve))
+      }
+      wait = 0
+      // An ended process shows its last screen; nothing changes after it.
+      if (value.state!=='running') return
+    } catch(cause) {
+      release();status.textContent='Disconnected';error.textContent=cause.message
+      wait = Math.min(2000, wait ? wait*2 : 250)
+      await new Promise(resolve => setTimeout(resolve, wait))
+    }
+  }
+}
+observe()
+</script></html>

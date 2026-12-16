@@ -1,0 +1,17 @@
+{
+  "workers": {
+    "sheet": {"entry": "spreadsheet.mjs"},
+    "image": {"entry": "raster.mjs", "inputs": {"wasm": "node_modules/@imagemagick/magick-wasm/dist/x86/magick.wasm"}},
+    "archive": {"entry": "archive-worker.mjs", "inputs": {"events": "node_modules/events/events.js"}},
+    "model": {"entry": "model-worker.mjs", "inputs": {"wasm": "node_modules/occt-import-js/dist/occt-import-js.wasm"}}
+  },
+  "renderers": {
+    "diagram": {"entry": "diagram.mjs"},
+    "plot": {"entry": "plot-document.mjs"},
+    "document": {"entry": "document.mjs", "inputs": {"pdf": "../../adapters/pdf/node_modules/pdfjs-dist/"}, "embeds": {"__SHEET_WORKER__": "sheet"}},
+    "image": {"entry": "image-document.mjs", "embeds": {"__IMAGE_WORKER__": "image"}},
+    "archive": {"entry": "archive-document.mjs", "embeds": {"__ARCHIVE_WORKER__": "archive"}},
+    "model": {"entry": "model-document.mjs", "embeds": {"__MODEL_WORKER__": "model"}},
+    "book": {"entry": "book-document.mjs", "embeds": {"__ARCHIVE_WORKER__": "archive"}}
+  }
+}

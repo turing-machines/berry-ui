@@ -1,0 +1,136 @@
+/* Fumadocs consumes Berry's existing CSS transport, never a second palette. */
+@theme inline {
+  --color-fd-background: var(--berry-ground);
+  --color-fd-foreground: var(--berry-foreground);
+  --color-fd-muted: var(--berry-muted);
+  --color-fd-muted-foreground: var(--berry-muted-foreground);
+  --color-fd-popover: var(--berry-card);
+  --color-fd-popover-foreground: var(--berry-foreground);
+  --color-fd-card: var(--berry-card);
+  --color-fd-card-foreground: var(--berry-foreground);
+  --color-fd-border: var(--berry-border);
+  --color-fd-primary: var(--berry-primary);
+  --color-fd-primary-foreground: var(--berry-primary-foreground);
+  --color-fd-secondary: var(--berry-surface-container);
+  --color-fd-secondary-foreground: var(--berry-foreground);
+  --color-fd-accent: var(--berry-muted);
+  --color-fd-accent-foreground: var(--berry-foreground);
+  --color-fd-ring: var(--berry-primary);
+  --color-fd-overlay: var(--berry-scrim);
+  --color-fd-info: var(--berry-primary);
+  --color-fd-warning: var(--berry-notice-ink);
+  --color-fd-error: var(--berry-destructive);
+  --color-fd-success: var(--berry-added);
+  --color-fd-idea: var(--berry-primary);
+  --color-fd-diff-add: var(--berry-added-soft);
+  --color-fd-diff-add-symbol: var(--berry-added);
+  --color-fd-diff-remove: var(--berry-removed-soft);
+  --color-fd-diff-remove-symbol: var(--berry-removed);
+  --font-sans: 'Atkinson Hyperlegible Next', var(--berry-font-sans);
+  --font-mono: var(--berry-font-mono);
+  --font-weight-normal: var(--berry-font-weight-normal);
+  --font-weight-medium: var(--berry-font-weight-medium);
+  --font-weight-semibold: var(--berry-font-weight-semibold);
+  --font-weight-bold: var(--berry-font-weight-bold);
+  --spacing: var(--berry-spacing);
+  --radius-xs: var(--berry-radius-xs);
+  --radius-sm: var(--berry-radius-sm);
+  --radius-md: var(--berry-radius-md);
+  --radius-lg: var(--berry-radius-lg);
+  --radius-xl: var(--berry-radius-xl);
+  --radius-2xl: var(--berry-card-standard-radius);
+  --shadow-xs: var(--berry-shadow-sm);
+  --shadow-sm: var(--berry-shadow-sm);
+  --shadow-md: var(--berry-shadow-md);
+  --shadow-lg: var(--berry-shadow-lg);
+  --shadow-xl: var(--berry-shadow-lg);
+  --text-xs: var(--berry-type-labelSmall-size);
+  --text-xs--line-height: var(--berry-type-labelSmall-line);
+  --text-sm: var(--berry-type-bodySmall-size);
+  --text-sm--line-height: var(--berry-type-bodySmall-line);
+  --text-base: var(--berry-type-bodyMedium-size);
+  --text-base--line-height: var(--berry-type-bodyMedium-line);
+  --text-lg: var(--berry-type-titleSmall-size);
+  --text-lg--line-height: var(--berry-type-titleSmall-line);
+  --text-xl: var(--berry-type-titleLarge-size);
+  --text-xl--line-height: var(--berry-type-titleLarge-line);
+  --text-2xl: var(--berry-type-headlineMedium-size);
+  --text-2xl--line-height: var(--berry-type-headlineMedium-line);
+  --text-3xl: var(--berry-type-headlineMedium-size);
+  --text-3xl--line-height: var(--berry-type-headlineMedium-line);
+  --default-transition-duration: var(--berry-transition-duration);
+}
+
+body {
+  font-size: var(--berry-type-bodyMedium-size);
+  line-height: var(--berry-type-bodyMedium-line);
+  font-weight: var(--berry-font-weight-normal);
+}
+
+.prose {
+  font-size: var(--berry-type-bodyLarge-size);
+  line-height: var(--berry-type-bodyLarge-line);
+}
+
+h1 {
+  font-size: var(--berry-type-headlineMedium-size);
+  line-height: var(--berry-type-headlineMedium-line);
+  letter-spacing: var(--berry-type-headlineMedium-tracking);
+  font-weight: var(--berry-font-weight-medium);
+}
+
+.prose :is(h2, h3, h4) {
+  font-size: var(--berry-type-titleMedium-size);
+  line-height: var(--berry-type-titleMedium-line);
+  letter-spacing: var(--berry-type-titleMedium-tracking);
+  font-weight: var(--berry-font-weight-normal);
+}
+
+.prose :is(strong, b, th, a) { font-weight: var(--berry-font-weight-semibold); }
+.prose :is(h2, h3, h4) a { font-weight: inherit; }
+.prose code, .shiki { font-family: var(--berry-font-mono); }
+.prose code { font-size: var(--berry-type-labelLarge-size); }
+.prose code:not(:where(pre *, .not-prose *)) {
+  padding-block: 1px;
+  background-color: color-mix(in srgb, var(--berry-muted) 94%, var(--berry-foreground));
+}
+.shiki code { line-height: var(--berry-type-labelLarge-line); }
+.shiki > div:has(figcaption) { background: var(--berry-ground); }
+
+#nd-sidebar, #nd-sidebar-mobile, #nd-sidebar [data-search-full] {
+  font-size: var(--berry-type-bodyLarge-size);
+  line-height: var(--berry-type-bodyLarge-line);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] p {
+  font-size: var(--berry-type-bodyLarge-size);
+  font-weight: var(--berry-font-weight-bold);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-radix-scroll-area-viewport] :is(a, button) {
+  padding-block: var(--berry-spacing);
+}
+
+#nd-sidebar-mobile [data-radix-scroll-area-viewport] :is(a, button) {
+  min-block-size: var(--berry-control-compact);
+}
+
+#nd-sidebar a[data-active='true'] {
+  background: var(--berry-selected-background);
+  font-weight: var(--berry-font-weight-semibold);
+}
+
+[data-theme-toggle], [data-theme-toggle] > * { border-radius: var(--berry-radius-md); }
+[data-theme-toggle] svg { background: var(--berry-selected-background); }
+:is(button, input, textarea, select):disabled { opacity: var(--berry-opacity-disabled); }
+:focus-visible {
+  outline: var(--berry-focus-width) solid var(--berry-primary);
+  outline-offset: var(--berry-focus-offset);
+  --tw-ring-shadow: 0 0 transparent;
+  --tw-ring-offset-shadow: 0 0 transparent;
+}
+::selection { background: color-mix(in srgb, var(--berry-primary) 20%, transparent); }
+
+.prose :is(th, td) {
+  vertical-align: top;
+}
